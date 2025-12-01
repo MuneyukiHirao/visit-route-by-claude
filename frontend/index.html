@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRP Route Planner - Cebu</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="spinner-overlay" id="spinner" style="display: none;">
+        <div class="spinner"></div>
+        <div class="spinner-text">Solving...</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>VRP Route Planner - Cebu</h1>
+            <div id="status" class="status"></div>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="control-group">
+                    <h3>Settings</h3>
+
+                    <label>
+                        Target Count:
+                        <input type="number" id="targetCount" value="20" min="1" max="500" />
+                        <button id="applyTargetCount">Apply</button>
+                    </label>
+
+                    <label>
+                        Start Date:
+                        <input type="date" id="startDate" />
+                    </label>
+
+                    <label>
+                        Solver Seconds:
+                        <input type="number" id="solverSeconds" value="1" min="1" max="60" />
+                    </label>
+
+                    <label>
+                        Speed (km/h):
+                        <input type="number" id="speedKmph" value="40" min="10" max="120" />
+                    </label>
+
+                    <label>
+                        Preset:
+                        <select id="preset">
+                            <option value="one">1 Driver (A)</option>
+                            <option value="three">3 Drivers (A, B, C)</option>
+                        </select>
+                    </label>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="singleDay" />
+                        Single Day Mode
+                    </label>
+
+                    <button id="solveBtn" class="primary-btn">Solve</button>
+                    <button id="clearTimeWindows">Clear All Time Windows</button>
+                </div>
+
+                <div class="control-group">
+                    <h3>Driver Filter</h3>
+                    <div id="driverFilter" class="filter-list"></div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Date Filter</h3>
+                    <div class="filter-buttons">
+                        <button id="selectAllDates">Select All</button>
+                        <button id="deselectAllDates">Deselect All</button>
+                    </div>
+                    <div id="dateFilter" class="filter-list"></div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Map Options</h3>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showLabels" />
+                        Show Labels
+                    </label>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div id="map"></div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="schedule">Schedule</button>
+                    <button class="tab-btn" data-tab="targets">Targets</button>
+                    <button class="tab-btn" data-tab="raw">RAW (JSON)</button>
+                </div>
+
+                <div class="tab-content">
+                    <div id="scheduleTab" class="tab-pane active">
+                        <!-- Sub-tabs for List and Calendar -->
+                        <div class="sub-tabs">
+                            <button class="sub-tab-btn active" data-subtab="list">List</button>
+                            <button class="sub-tab-btn" data-subtab="calendar">Calendar</button>
+                            <div class="sub-tab-options">
+                                <label class="checkbox-label">
+                                    <input type="radio" name="calendarHours" value="working" checked />
+                                    Working Hours (8-19)
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="radio" name="calendarHours" value="full" />
+                                    Full Day (24h)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- List View -->
+                        <div id="listView" class="sub-tab-pane active">
+                            <div id="scheduleTableContainer">
+                                <table id="scheduleTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Driver</th>
+                                            <th>Seq</th>
+                                            <th>Target</th>
+                                            <th>Arrival</th>
+                                            <th>Departure</th>
+                                            <th>Travel</th>
+                                            <th>Stay</th>
+                                            <th>Time Window</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Calendar View -->
+                        <div id="calendarView" class="sub-tab-pane">
+                            <div id="calendarContainer"></div>
+                        </div>
+
+                        <div id="scheduleSummary" class="summary"></div>
+                    </div>
+
+                    <div id="targetsTab" class="tab-pane">
+                        <div class="tab-toolbar">
+                            <button id="clearTimeWindowsTab" class="toolbar-btn">Clear All Time Windows</button>
+                        </div>
+                        <table id="targetsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Lat</th>
+                                    <th>Lon</th>
+                                    <th>Stay (min)</th>
+                                    <th>Required</th>
+                                    <th>Time Window</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="rawTab" class="tab-pane">
+                        <pre id="rawJson"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
